@@ -9,6 +9,7 @@ orderRouter
   .get("/:id", authMiddleware, orderController.getOrder)
   .post("/", authMiddleware, orderController.createOrder)
   .post("/verify-order", authMiddleware, orderController.verifyOrder)
+  .post("/:id/pay-online", authMiddleware, orderController.payCodOrderOnline)
   .patch("/cancel", authMiddleware, orderController.cancelOrder)
   .post("/webhook", orderController.razorpayWebhook);
 

@@ -4,6 +4,7 @@ const orderSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   razorpayOrderId: { type: String },
   razorpayPaymentId: { type: String },
+  razorpayRefundId: { type: String },
   amount: { type: Number, required: true },
   status: {
     type: String,
@@ -12,6 +13,7 @@ const orderSchema = new mongoose.Schema({
       "PAYMENT_PENDING",
       "PAYMENT_SUCCESS",
       "PAYMENT_FAILED",
+      "REFUND_PENDING",
       "DELIVERED",
       "CANCELLED",
       "REFUNDED",

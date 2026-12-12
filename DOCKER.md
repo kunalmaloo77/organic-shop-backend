@@ -31,37 +31,37 @@ Edit `.env` and add your actual credentials for:
 **Production Mode:**
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 **Development Mode (with hot-reload):**
 
 ```bash
-docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 ```
 
 ### 3. View Logs
 
 ```bash
 # All services
-docker-compose logs -f
+docker compose logs -f
 
 # Specific service
-docker-compose logs -f backend
-docker-compose logs -f mongodb
-docker-compose logs -f redis
+docker compose logs -f backend
+docker compose logs -f mongodb
+docker compose logs -f redis
 ```
 
 ### 4. Stop Services
 
 ```bash
-docker-compose down
+docker compose down
 ```
 
 **Stop and remove volumes (⚠️ deletes all data):**
 
 ```bash
-docker-compose down -v
+docker compose down -v
 ```
 
 ## Docker Commands
@@ -70,45 +70,45 @@ docker-compose down -v
 
 ```bash
 # Build images
-docker-compose build
+docker compose build
 
 # Start services in background
-docker-compose up -d
+docker compose up -d
 
 # Start services with logs
-docker-compose up
+docker compose up
 ```
 
 ### Service Management
 
 ```bash
 # Restart a service
-docker-compose restart backend
+docker compose restart backend
 
 # Stop a service
-docker-compose stop backend
+docker compose stop backend
 
 # Start a stopped service
-docker-compose start backend
+docker compose start backend
 
 # Remove containers
-docker-compose down
+docker compose down
 ```
 
 ### Debugging
 
 ```bash
 # Access backend container shell
-docker-compose exec backend sh
+docker compose exec backend sh
 
 # Access MongoDB shell
-docker-compose exec mongodb mongosh -u admin -p admin123
+docker compose exec mongodb mongosh -u admin -p admin123
 
 # Access Redis CLI
-docker-compose exec redis redis-cli -a redis123
+docker compose exec redis redis-cli -a redis123
 
 # Check service status
-docker-compose ps
+docker compose ps
 
 # View resource usage
 docker stats
@@ -120,20 +120,20 @@ docker stats
 
 ```bash
 # Backup database
-docker-compose exec mongodb mongodump --uri="mongodb://admin:admin123@localhost:27017/organic_shop?authSource=admin" --out=/data/backup
+docker compose exec mongodb mongodump --uri="mongodb://admin:admin123@localhost:27017/organic_shop?authSource=admin" --out=/data/backup
 
 # Restore database
-docker-compose exec mongodb mongorestore --uri="mongodb://admin:admin123@localhost:27017/organic_shop?authSource=admin" /data/backup
+docker compose exec mongodb mongorestore --uri="mongodb://admin:admin123@localhost:27017/organic_shop?authSource=admin" /data/backup
 ```
 
 **Redis:**
 
 ```bash
 # Flush all Redis data
-docker-compose exec redis redis-cli -a redis123 FLUSHALL
+docker compose exec redis redis-cli -a redis123 FLUSHALL
 
 # Check Redis info
-docker-compose exec redis redis-cli -a redis123 INFO
+docker compose exec redis redis-cli -a redis123 INFO
 ```
 
 ## Service Ports
@@ -152,14 +152,14 @@ docker-compose exec redis redis-cli -a redis123 INFO
 
 ### Backend can't connect to MongoDB
 
-- Ensure MongoDB container is healthy: `docker-compose ps`
-- Check MongoDB logs: `docker-compose logs mongodb`
+- Ensure MongoDB container is healthy: `docker compose ps`
+- Check MongoDB logs: `docker compose logs mongodb`
 - Verify connection string in `.env` uses `mongodb` as hostname (not `localhost`)
 
 ### Backend can't connect to Redis
 
-- Ensure Redis container is healthy: `docker-compose ps`
-- Check Redis logs: `docker-compose logs redis`
+- Ensure Redis container is healthy: `docker compose ps`
+- Check Redis logs: `docker compose logs redis`
 - Verify Redis URL in `.env` uses `redis` as hostname (not `localhost`)
 
 ### Port already in use
@@ -175,11 +175,11 @@ Get-NetTCPConnection -LocalPort 3000
 
 ```bash
 # Stop and remove all containers, networks, and volumes
-docker-compose down -v
+docker compose down -v
 
 # Remove all images
-docker-compose down --rmi all
+docker compose down --rmi all
 
 # Start fresh
-docker-compose up --build
+docker compose up --build
 ```

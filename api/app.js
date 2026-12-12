@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import cors from "cors";
 import { adminRouter } from "../routes/admin.js";
 import { authRouter } from "../routes/auth.js";
+import { addressRouter } from "../routes/address.js";
 import { orderRouter } from "../routes/order.js";
 import "dotenv/config";
 import morgan from "morgan";
@@ -64,6 +65,8 @@ server.get("/health", (req, res) => {
 server.use("/admin", adminRouter);
 
 server.use("/auth", authRouter);
+
+server.use("/addresses", addressRouter);
 
 server.use("/orders", orderRouter);
 
