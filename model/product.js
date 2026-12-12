@@ -7,7 +7,6 @@ const productSchema = new Schema({
   price: { type: Number, required: true },
   image_path: { type: String },
   description: { type: String },
-  image_path: { type: String },
   image_url: { type: String },
   image_url_expires_at: { type: Date },
   small_image_path: { type: String },

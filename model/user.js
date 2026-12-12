@@ -2,6 +2,19 @@ import mongoose from "mongoose";
 import { hashedPassword } from "../utils/util.js";
 const { Schema } = mongoose;
 
+const addressSchema = new Schema({
+  firstName: { type: String, required: true, trim: true },
+  lastName: { type: String, required: true, trim: true },
+  address: { type: String, required: true, trim: true },
+  addressOptional: { type: String, trim: true, default: "" },
+  pincode: { type: String, required: true, match: /^\d{6}$/ },
+  city: { type: String, required: true, trim: true },
+  state: { type: String, required: true, trim: true },
+  phone: { type: String, required: true, match: /^\d{10}$/ },
+  email: { type: String, trim: true },
+  isDefault: { type: Boolean, default: false },
+});
+
 const userSchema = new Schema(
   {
     name: { type: String, required: true },
@@ -19,6 +32,7 @@ const userSchema = new Schema(
       enum: ["user", "admin"],
       default: "user",
     },
+    addresses: { type: [addressSchema], default: [] },
   },
   { timestamps: true }
 );

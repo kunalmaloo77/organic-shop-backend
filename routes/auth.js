@@ -14,8 +14,7 @@ authRouter.get(
 authRouter.post("/signup", authRateLimiter, authController.signupUser);
 authRouter.post("/logout", authMiddleware, authController.logoutUser);
 authRouter.patch(
-  "/reset-password",
-  authMiddleware,
+  "/reset-password/:token",
   authRateLimiter,
   authController.resetPassword
 );
