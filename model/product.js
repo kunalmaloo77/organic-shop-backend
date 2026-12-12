@@ -5,8 +5,8 @@ const productSchema = new Schema({
   name: { type: String, required: true },
   title: { type: String, enum: ["grocery", "juice"], required: true },
   price: { type: Number, required: true },
-  description: { type: String },
   image_path: { type: String },
+  description: { type: String },
   image_url: { type: String },
   image_url_expires_at: { type: Date },
   small_image_path: { type: String },
@@ -21,6 +21,7 @@ const productSchema = new Schema({
     },
   },
   status: { type: String, enum: ["active", "inactive"], default: "active" },
+  stock: { type: Number, required: true, min: 0, default: 0 },
 });
 
 productSchema.pre("validate", function (next) {

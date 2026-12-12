@@ -18,7 +18,7 @@ export const generateRefreshToken = async (userId, role) => {
   );
 
   try {
-    storeRefreshToken(userId.toString(), refreshToken);
+    await storeRefreshToken(userId.toString(), refreshToken);
     return refreshToken;
   } catch (error) {
     console.log("Redis set error:", error);

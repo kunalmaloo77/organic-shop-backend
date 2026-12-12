@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import cors from "cors";
 import { adminRouter } from "../routes/admin.js";
 import { authRouter } from "../routes/auth.js";
+import { addressRouter } from "../routes/address.js";
 import { orderRouter } from "../routes/order.js";
 import "dotenv/config";
 import morgan from "morgan";
@@ -32,6 +33,10 @@ async function main() {
 
 const server = express();
 
+// Razorpay signs the raw request body, so the webhook must see the untouched
+// bytes. This has to be registered before the JSON body parser below.
+server.use("/orders/webhook", express.raw({ type: "application/json" }));
+
 server.use(bodyParser.json());
 
 server.use(bodyParser.urlencoded({ extended: true }));
@@ -60,6 +65,8 @@ server.get("/health", (req, res) => {
 server.use("/admin", adminRouter);
 
 server.use("/auth", authRouter);
+
+server.use("/addresses", addressRouter);
 
 server.use("/orders", orderRouter);
 

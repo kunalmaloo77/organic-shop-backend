@@ -1,5 +1,6 @@
 import { userModel } from "../model/user.js";
 import bcrypt from "bcrypt";
+import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import {
   deleteRefreshToken,
@@ -239,20 +240,44 @@ export const logoutUser = async (req, res) => {
   }
 };
 
+const RESET_TOKEN_TTL_SECONDS = 10 * 60;
+const hashResetToken = (token) =>
+  crypto.createHash("sha256").update(token).digest("hex");
+
+// PATCH: /auth/reset-password/:token
+// The token is single use: it is consumed atomically (GETDEL) so it can never
+// be replayed, and it expires from redis after 10 minutes anyway.
 export const resetPassword = async (req, res) => {
   try {
-    if (req.user) {
-      const { newPassword } = req.body;
-      const userId = req.user.id;
-      await userModel.findByIdAndUpdate(userId, { password: newPassword });
-      res.status(200).json(successResponse("Password reset successful", null));
-    } else {
-      res
-        .status(401)
+    const { token } = req.params;
+    const newPassword = req.body.newPassword && String(req.body.newPassword);
+    if (!newPassword) {
+      return res
+        .status(400)
         .json(
-          errorResponse("User not authenticated", [{ code: "UNAUTHENTICATED" }])
+          errorResponse("Bad Request", [
+            { code: "BAD_REQUEST", detail: "newPassword is required" },
+          ])
         );
     }
+    const tokenHash = hashResetToken(token);
+    const userId = await client.getDel(`password_reset:${tokenHash}`);
+    if (!userId) {
+      return res
+        .status(400)
+        .json(
+          errorResponse("Reset link is invalid or has expired", [
+            { code: "INVALID_RESET_TOKEN" },
+          ])
+        );
+    }
+    await client.del(`password_reset_user:${userId}`);
+    await userModel.findByIdAndUpdate(userId, { password: newPassword });
+    // sign the user out everywhere after a password change
+    await revokeAllTokensOfUser(userId).catch((e) =>
+      console.error("Failed to revoke tokens:", e)
+    );
+    res.status(200).json(successResponse("Password reset successful", null));
   } catch (error) {
     console.error("Password reset error:", error);
     res
@@ -323,8 +348,17 @@ export const forgotPassword = async (req, res) => {
           ])
         );
     }
-    const token = jwt.sign({ id: user._id }, process.env.JWT_ACCESS_SECRET, {
-      expiresIn: "15m",
+    // random single-use token; only its hash is stored, with a 10 min ttl
+    const token = crypto.randomBytes(32).toString("hex");
+    const tokenHash = hashResetToken(token);
+    // a newer request invalidates the previous unused link of this user
+    const oldHash = await client.get(`password_reset_user:${user._id}`);
+    if (oldHash) await client.del(`password_reset:${oldHash}`);
+    await client.set(`password_reset:${tokenHash}`, String(user._id), {
+      EX: RESET_TOKEN_TTL_SECONDS,
+    });
+    await client.set(`password_reset_user:${user._id}`, tokenHash, {
+      EX: RESET_TOKEN_TTL_SECONDS,
     });
 
     const resetLink = `${process.env.FRONTEND_ENDPOINT}/reset-password/${token}`;
