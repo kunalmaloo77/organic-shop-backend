@@ -120,12 +120,15 @@ export const createOrder = async (req, res) => {
           ]),
         );
       }
-      totalAmount += product.price * item.quantity;
+      // same rule the cart uses; not effective_price, which can be stale
+      const unitPrice =
+        product.sale && product.sale_price ? product.sale_price : product.price;
+      totalAmount += unitPrice * item.quantity;
       orderItems.push({
         productId: product._id,
         quantity: item.quantity,
         name: product.name,
-        price: product.effective_price,
+        price: unitPrice,
       });
     }
 

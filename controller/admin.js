@@ -278,11 +278,13 @@ export const updateProduct = async (req, res) => {
       updateData.stock = stock;
     }
 
-    const updatedProduct = await productModel.findByIdAndUpdate(
-      id,
-      updateData,
-      { new: true },
-    );
+    // save() rather than findByIdAndUpdate so the pre-validate hook
+    // recalculates effective_price
+    const updatedProduct = await productModel.findById(id);
+    if (updatedProduct) {
+      updatedProduct.set(updateData);
+      await updatedProduct.save();
+    }
     if (!updatedProduct) {
       return res.status(404).json(
         errorResponse("Product not found", [

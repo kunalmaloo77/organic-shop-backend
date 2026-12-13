@@ -49,6 +49,24 @@ describe("createOrder", () => {
     expect(instance.orders.create).not.toHaveBeenCalled();
   });
 
+  it("charges the sale price even if effective_price is stale", async () => {
+    productModel.findOneAndUpdate.mockResolvedValue({
+      ...product,
+      price: 179,
+      sale: true,
+      sale_price: 159,
+      effective_price: 179,
+    });
+    OrderModel.create.mockImplementation(async (o) => o);
+    await createOrder(
+      { user: { id: "u1" }, body: { items, paymentMethod: "cash" } },
+      mockRes(),
+    );
+    const created = OrderModel.create.mock.calls[0][0];
+    expect(created.amount).toBe(31800);
+    expect(created.items[0].price).toBe(159);
+  });
+
   it("creates a Razorpay order for online payments", async () => {
     productModel.findOneAndUpdate.mockResolvedValue(product);
     instance.orders.create.mockResolvedValue({ id: "order_1" });
