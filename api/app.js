@@ -1,26 +1,18 @@
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
-import { adminRouter } from "../routes/admin.js";
-import { authRouter } from "../routes/auth.js";
-import { addressRouter } from "../routes/address.js";
-import { orderRouter } from "../routes/order.js";
 import "dotenv/config";
 import morgan from "morgan";
-import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
 import Razorpay from "razorpay";
-import { productRouter } from "../routes/product.js";
 import client from "../redis_connect.js";
+import router from "../routes/index.js";
 
 export const instance = new Razorpay({
   key_id: process.env.RAZOR_PAY_API_KEY,
   key_secret: process.env.RAZOR_PAY_API_SECRET,
 });
 
-main().catch((error) => {
-  console.error("Promise error ->", error);
-});
 
 async function main() {
   try {
@@ -31,48 +23,44 @@ async function main() {
   }
 }
 
-const server = express();
+main().catch((error) => {
+  console.error("Promise error ->", error);
+});
+
+const app = express();
 
 // Razorpay signs the raw request body, so the webhook must see the untouched
 // bytes. This has to be registered before the JSON body parser below.
-server.use("/orders/webhook", express.raw({ type: "application/json" }));
+app.use("/orders/webhook", express.raw({ type: "application/json" }));
 
-server.use(bodyParser.json());
+app.use(express.json({ limit: "5mb" }));
 
-server.use(bodyParser.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true }));
 
-server.use(morgan("dev"));
+app.use(morgan("dev"));
 
 const corsOptions = {
   origin: process.env.FRONTEND_ENDPOINT,
   credentials: true,
 };
 
-server.use(cors(corsOptions));
+app.use(cors(corsOptions));
 
 // Ensure preflight requests are handled
-server.options("*", cors(corsOptions));
+app.options("*", cors(corsOptions));
 
-server.set("trust proxy", 1);
+app.set("trust proxy", 1);
 
-server.use(cookieParser());
+app.use(cookieParser());
 
 // Health check endpoint for Docker
-server.get("/health", (req, res) => {
+app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
 });
 
-server.use("/admin", adminRouter);
+app.use(router);
 
-server.use("/auth", authRouter);
-
-server.use("/addresses", addressRouter);
-
-server.use("/orders", orderRouter);
-
-server.use("/products", productRouter);
-
-const httpServer = server.listen(process.env.PORT, () => {
+const httpServer = app.listen(process.env.PORT, () => {
   console.log(`server started on port ${process.env.PORT}`);
 });
 
